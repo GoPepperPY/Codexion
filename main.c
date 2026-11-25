@@ -6,7 +6,7 @@
 /*   By: gopiment <gopiment@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 19:17:06 by gopiment          #+#    #+#             */
-/*   Updated: 2026/11/05 19:45:37 by gopiment         ###   ########.fr       */
+/*   Updated: 2026/11/23 20:42:09 by gopiment         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,21 +28,21 @@
 int	main(int argc, char **argv)
 {
 	t_sim	sim;
-	int		i;
+	int		counter;
 
 	if (!parse_args(argc, argv, &sim.cfg))
 		return (1);
 	if (!init_sim(&sim))
 		return (1);
-	i = -1;
+	counter = -1;
 	pthread_create(&sim.monitor, NULL, monitor_routine, &sim);
-	while (++i < sim.cfg.coders)
-		pthread_create(&sim.coder[i].thread, NULL, \
-coder_routine, &sim.coder[i]);
-	i = -1;
+	while (++counter < sim.cfg.coders)
+		pthread_create(&sim.coder[counter].thread, NULL, \
+coder_routine, &sim.coder[counter]);
+	counter = -1;
 	pthread_join(sim.monitor, NULL);
-	while (++i < sim.cfg.coders)
-		pthread_join(sim.coder[i].thread, NULL);
+	while (++counter < sim.cfg.coders)
+		pthread_join(sim.coder[counter].thread, NULL);
 	cleanup(&sim);
 	return (0);
 }

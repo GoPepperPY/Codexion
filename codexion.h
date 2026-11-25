@@ -6,7 +6,7 @@
 /*   By: gopiment <gopiment@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 19:47:31 by gopiment          #+#    #+#             */
-/*   Updated: 2026/11/10 10:36:55 by gopiment         ###   ########.fr       */
+/*   Updated: 2026/11/18 14:42:24 by gopiment         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,21 @@ typedef enum e_scheduler
 	FIFO,
 	EDF
 }	t_scheduler;
+
+typedef struct s_request
+{
+	int		coder_id;
+	long	seq;
+	long	deadline;
+}	t_request;
+
+typedef struct s_heap
+{
+	t_request	*data;
+	int			size;
+	int			capacity;
+	t_scheduler	scheduler;
+}	t_heap;
 
 typedef struct s_codex
 {
@@ -47,6 +62,7 @@ typedef struct s_dongle
 	pthread_cond_t	cond;
 	int				available;
 	long			available_at;
+	t_heap			queue;
 	struct s_sim	*sim;
 }	t_dongle;
 
@@ -74,21 +90,6 @@ typedef struct s_sim
 	long			seq_counter;
 	pthread_t		monitor;
 }	t_sim;
-
-typedef struct s_request
-{
-	int		coder_id;
-	long	seq;
-	long	deadline;
-}	t_request;
-
-typedef struct s_heap
-{
-	t_request	*data;
-	int			size;
-	int			capacity;
-	t_scheduler	scheduler;
-}	t_heap;
 
 /*==========================| PARSER.C |==========================*/
 int			is_positive_integer(const char *str);
@@ -123,5 +124,9 @@ void		heap_free(t_heap *heap);
 t_request	*heap_peek(t_heap *heap);
 void		heap_push(t_heap *heap, t_request req);
 void		heap_pop(t_heap *heap);
+
+/*=================| ACQUIRE.C |=================*/
+int			acquire_dongle(t_coder *coder, int index);
+void		release_dongle(t_coder *coder, int index);
 
 #endif

@@ -6,7 +6,7 @@
 /*   By: gopiment <gopiment@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/09 14:50:12 by gopiment          #+#    #+#             */
-/*   Updated: 2026/11/10 12:06:26 by gopiment         ###   ########.fr       */
+/*   Updated: 2026/11/23 20:43:24 by gopiment         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,8 +54,8 @@ void	heap_push(t_heap *heap, t_request req)
 		parent = (counter - 1) / 2;
 		if (!higher_priority(heap, &heap->data[counter], &heap->data[parent]))
 			break ;
-		counter = parent;
 		swap(&heap->data[counter], &heap->data[parent]);
+		counter = parent;
 	}
 }
 

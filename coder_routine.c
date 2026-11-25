@@ -6,7 +6,7 @@
 /*   By: gopiment <gopiment@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 15:32:17 by gopiment          #+#    #+#             */
-/*   Updated: 2026/11/05 19:48:54 by gopiment         ###   ########.fr       */
+/*   Updated: 2026/11/18 14:56:50 by gopiment         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,12 +26,13 @@ static void	set_order(t_coder *coder, int *first, int *second)
 	}
 }
 
-static void	take_dongles(t_coder *coder, int first, int second)
+static int	take_dongles(t_coder *coder, int first, int second)
 {
-	pthread_mutex_lock(&coder->sim->dongles[first].lock);
-	log_state(coder, "has taken a dongle");
-	pthread_mutex_lock(&coder->sim->dongles[second].lock);
-	log_state(coder, "has taken a dongle");
+	if (!acquire_dongle(coder, first))
+		return (0);
+	if (!acquire_dongle(coder, second))
+		return (0);
+	return (1);
 }
 
 static void	compile_phase(t_coder *coder, int first, int second)
@@ -41,11 +42,22 @@ static void	compile_phase(t_coder *coder, int first, int second)
 	pthread_mutex_unlock(&coder->state_lock);
 	log_state(coder, "is compiling");
 	precise_wait(coder->sim->cfg.time_to_compile, coder->sim->start_time);
-	pthread_mutex_unlock(&coder->sim->dongles[first].lock);
-	pthread_mutex_unlock(&coder->sim->dongles[second].lock);
+	release_dongle(coder, first);
+	release_dongle(coder, second);
 	pthread_mutex_lock(&coder->state_lock);
 	coder->compiles_done++;
 	pthread_mutex_unlock(&coder->state_lock);
+}
+
+static void	*solo_coder(t_coder *coder)
+{
+	if (acquire_dongle(coder, coder->left))
+	{
+		while (!should_stop(coder->sim))
+			usleep(200);
+		release_dongle(coder, coder->left);
+	}
+	return (NULL);
 }
 
 void	*coder_routine(void *data)
@@ -57,17 +69,11 @@ void	*coder_routine(void *data)
 	coder = (t_coder *)data;
 	set_order(coder, &first, &second);
 	if (coder->left == coder->right)
-	{
-		pthread_mutex_lock(&coder->sim->dongles[coder->left].lock);
-		log_state(coder, "has taken a dongle");
-		while (!should_stop(coder->sim))
-			usleep(200);
-		pthread_mutex_unlock(&coder->sim->dongles[coder->left].lock);
-		return (NULL);
-	}
+		return (solo_coder(coder));
 	while (!should_stop(coder->sim))
 	{
-		take_dongles(coder, first, second);
+		if (!take_dongles(coder, first, second))
+			break ;
 		compile_phase(coder, first, second);
 		log_state(coder, "is debugging");
 		precise_wait(coder->sim->cfg.time_to_debug, coder->sim->start_time);

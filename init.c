@@ -6,7 +6,7 @@
 /*   By: gopiment <gopiment@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/20 04:22:06 by gopiment          #+#    #+#             */
-/*   Updated: 2026/11/05 19:46:48 by gopiment         ###   ########.fr       */
+/*   Updated: 2026/11/23 16:27:21 by gopiment         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,13 +43,15 @@ int	init_sim(t_sim *sim)
 		sim->dongles[counter].sim = sim;
 		sim->coder[counter].left = counter;
 		sim->coder[counter].right = (counter + 1) % sim->cfg.coders;
+		heap_create(&sim->dongles[counter].queue, sim->cfg.coders, \
+sim->cfg.scheduler);
+		sim->dongles[counter].available = 1;
 	}
 	if (!init_mutexes(sim))
 		return (free(sim->coder), free(sim->dongles), 0);
 	sim->stop = 0;
 	sim->seq_counter = 0;
-	sim->start_time = now_in_ms();
-	return (1);
+	return (sim->start_time = now_in_ms(), 1);
 }
 
 int	init_mutexes(t_sim *sim)
@@ -61,6 +63,7 @@ int	init_mutexes(t_sim *sim)
 	{
 		if (pthread_mutex_init(&sim->dongles[counter].lock, NULL) != 0)
 			return (destroy_mutexes(sim, counter), 0);
+		pthread_cond_init(&sim->dongles[counter].cond, NULL);
 		if (pthread_mutex_init(&sim->coder[counter].state_lock, NULL) != 0)
 		{
 			pthread_mutex_destroy(&sim->dongles[counter].lock);
@@ -79,6 +82,14 @@ int	init_mutexes(t_sim *sim)
 
 void	cleanup(t_sim *sim)
 {
+	int	counter;
+
+	counter = -1;
+	while (++counter < sim->cfg.coders)
+	{
+		pthread_cond_destroy(&sim->dongles[counter].cond);
+		heap_free(&sim->dongles[counter].queue);
+	}
 	destroy_mutexes(sim, sim->cfg.coders);
 	pthread_mutex_destroy(&sim->print_lock);
 	pthread_mutex_destroy(&sim->sim_lock);

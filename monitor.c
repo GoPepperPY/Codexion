@@ -6,7 +6,7 @@
 /*   By: gopiment <gopiment@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 15:32:06 by gopiment          #+#    #+#             */
-/*   Updated: 2026/11/09 11:27:49 by gopiment         ###   ########.fr       */
+/*   Updated: 2026/11/18 14:58:42 by gopiment         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,9 +14,18 @@
 
 static void	set_stop(t_sim *sim)
 {
+	int	counter;
+
 	pthread_mutex_lock(&sim->sim_lock);
 	sim->stop = 1;
 	pthread_mutex_unlock(&sim->sim_lock);
+	counter = -1;
+	while (++counter < sim->cfg.coders)
+	{
+		pthread_mutex_lock(&sim->dongles[counter].lock);
+		pthread_cond_broadcast(&sim->dongles[counter].cond);
+		pthread_mutex_unlock(&sim->dongles[counter].lock);
+	}
 }
 
 static int	reached_limit(t_sim *sim, int i)
