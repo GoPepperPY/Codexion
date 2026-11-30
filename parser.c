@@ -6,7 +6,7 @@
 /*   By: gopiment <gopiment@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/17 21:42:01 by gopiment          #+#    #+#             */
-/*   Updated: 2026/11/05 19:44:13 by gopiment         ###   ########.fr       */
+/*   Updated: 2026/11/30 11:18:57 by gopiment         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,30 +14,30 @@
 
 int	is_positive_integer(const char *str)
 {
-	int	i;
+	int	counter;
 
-	i = 0;
+	counter = 0;
 	if (!str || !str[0] || strlen(str) > 10)
 		return (0);
-	while (str[i])
+	while (str[counter])
 	{
-		if (str[i] < '0' || str[i] > '9')
+		if (str[counter] < '0' || str[counter] > '9')
 			return (0);
-		i++;
+		counter++;
 	}
 	return (1);
 }
 
 int	validate_numbers(char **argv)
 {
-	int	i;
+	int	counter;
 
-	i = 1;
-	while (i <= 7)
+	counter = 1;
+	while (counter <= 7)
 	{
-		if (!is_positive_integer(argv[i]))
+		if (!is_positive_integer(argv[counter]))
 			return (0);
-		i++;
+		counter++;
 	}
 	return (1);
 }

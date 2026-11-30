@@ -6,7 +6,7 @@
 /*   By: gopiment <gopiment@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 15:32:06 by gopiment          #+#    #+#             */
-/*   Updated: 2026/11/18 14:58:42 by gopiment         ###   ########.fr       */
+/*   Updated: 2026/11/30 11:58:13 by gopiment         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,32 +28,32 @@ static void	set_stop(t_sim *sim)
 	}
 }
 
-static int	reached_limit(t_sim *sim, int i)
+static int	reached_limit(t_sim *sim, int counter)
 {
 	long	done;
 
 	if (sim->cfg.number_of_compiles_required <= 0)
 		return (0);
-	pthread_mutex_lock(&sim->coder[i].state_lock);
-	done = sim->coder[i].compiles_done;
-	pthread_mutex_unlock(&sim->coder[i].state_lock);
+	pthread_mutex_lock(&sim->coder[counter].state_lock);
+	done = sim->coder[counter].compiles_done;
+	pthread_mutex_unlock(&sim->coder[counter].state_lock);
 	return (done >= sim->cfg.number_of_compiles_required);
 }
 
-static int	check_burnout(t_sim *sim, int i)
+static int	check_burnout(t_sim *sim, int counter)
 {
 	long	last;
 	long	now;
 
-	pthread_mutex_lock(&sim->coder[i].state_lock);
-	last = sim->coder[i].last_compile_start;
-	pthread_mutex_unlock(&sim->coder[i].state_lock);
+	pthread_mutex_lock(&sim->coder[counter].state_lock);
+	last = sim->coder[counter].last_compile_start;
+	pthread_mutex_unlock(&sim->coder[counter].state_lock);
 	now = now_in_ms() - sim->start_time;
 	if (now - last > sim->cfg.time_to_bo)
 	{
 		pthread_mutex_lock(&sim->print_lock);
 		set_stop(sim);
-		printf("%ld %d burned out\n", now, sim->coder[i].id);
+		printf("%ld %d burned out\n", now, sim->coder[counter].id);
 		pthread_mutex_unlock(&sim->print_lock);
 		return (1);
 	}
