@@ -6,7 +6,7 @@
 /*   By: gopiment <gopiment@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/20 04:22:06 by gopiment          #+#    #+#             */
-/*   Updated: 2026/11/23 16:27:21 by gopiment         ###   ########.fr       */
+/*   Updated: 2026/11/30 13:05:42 by gopiment         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,13 +14,13 @@
 
 void	destroy_mutexes(t_sim *sim, int count)
 {
-	int	i;
+	int	counter;
 
-	i = -1;
-	while (++i < count)
+	counter = -1;
+	while (++counter < count)
 	{
-		pthread_mutex_destroy(&sim->dongles[i].lock);
-		pthread_mutex_destroy(&sim->coder[i].state_lock);
+		pthread_mutex_destroy(&sim->dongles[counter].lock);
+		pthread_mutex_destroy(&sim->coder[counter].state_lock);
 	}
 }
 
@@ -63,7 +63,9 @@ int	init_mutexes(t_sim *sim)
 	{
 		if (pthread_mutex_init(&sim->dongles[counter].lock, NULL) != 0)
 			return (destroy_mutexes(sim, counter), 0);
-		pthread_cond_init(&sim->dongles[counter].cond, NULL);
+		if (pthread_cond_init(&sim->dongles[counter].cond, NULL) != 0)
+			return (pthread_mutex_destroy(&sim->dongles[counter].lock), \
+destroy_mutexes(sim, counter), 0);
 		if (pthread_mutex_init(&sim->coder[counter].state_lock, NULL) != 0)
 		{
 			pthread_mutex_destroy(&sim->dongles[counter].lock);
