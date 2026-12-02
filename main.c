@@ -6,14 +6,11 @@
 /*   By: gopiment <gopiment@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 19:17:06 by gopiment          #+#    #+#             */
-/*   Updated: 2026/11/23 20:42:09 by gopiment         ###   ########.fr       */
+/*   Updated: 2026/12/02 10:10:33 by gopiment         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
-#include <bits/pthreadtypes.h>
-#include <pthread.h>
-#include <unistd.h>
 
 // ./codexion
 // number_of_coders

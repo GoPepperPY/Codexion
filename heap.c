@@ -6,7 +6,7 @@
 /*   By: gopiment <gopiment@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/09 14:50:12 by gopiment          #+#    #+#             */
-/*   Updated: 2026/11/23 20:43:24 by gopiment         ###   ########.fr       */
+/*   Updated: 2026/12/02 16:51:27 by gopiment         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,13 +34,6 @@ int	higher_priority(t_heap *heap, t_request *ticket1, t_request *ticket2)
 	return (ticket1->seq < ticket2->seq);
 }
 
-static int	better(t_heap *heap, int ticket1, int ticket2)
-{
-	if (higher_priority(heap, &heap->data[ticket1], &heap->data[ticket2]))
-		return (ticket1);
-	return (ticket2);
-}
-
 void	heap_push(t_heap *heap, t_request req)
 {
 	int	counter;
@@ -61,24 +54,8 @@ void	heap_push(t_heap *heap, t_request req)
 
 void	heap_pop(t_heap *heap)
 {
-	int	counter;
-	int	best;
-
 	if (heap->size == 0)
 		return ;
 	heap->size--;
 	heap->data[0] = heap->data[heap->size];
-	counter = 0;
-	while (1)
-	{
-		best = counter;
-		if (2 * counter + 1 < heap->size)
-			best = better(heap, best, 2 * counter + 1);
-		if (2 * counter + 2 < heap->size)
-			best = better(heap, best, 2 * counter + 2);
-		if (best == counter)
-			break ;
-		swap(&heap->data[counter], &heap->data[best]);
-		counter = best;
-	}
 }

@@ -6,7 +6,7 @@
 /*   By: gopiment <gopiment@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/14 19:47:31 by gopiment          #+#    #+#             */
-/*   Updated: 2026/11/18 14:42:24 by gopiment         ###   ########.fr       */
+/*   Updated: 2026/12/02 14:43:32 by gopiment         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,6 +19,8 @@
 # include "string.h"
 # include "unistd.h"
 # include "sys/time.h"
+# include "bits/pthreadtypes.h"
+# include "unistd.h"
 
 typedef enum e_scheduler
 {
